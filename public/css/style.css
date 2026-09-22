@@ -121,6 +121,16 @@ h1 {
   border-radius: 40px;
 }
 
+ .form-control {
+   transition: border-color 0.3s ease;
+
+
+ }
+
+ .form-control:focus {
+   border: 3px solid  #0fa;
+ }
+
 
 
 #current-user {
@@ -777,13 +787,18 @@ input[type="range"] {
     }
 
     .fa-eye, .fa-eye-slash {
-    left: 188px;
+    left: 208px;
     margin-top: 10px;
     }
 
      .login-box {
       width: 190%;
+   
      }
+
+    
+
+     
 
      .mobile-fit {
       margin-right: 90px;
