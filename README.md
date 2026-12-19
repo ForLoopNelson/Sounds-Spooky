@@ -70,3 +70,44 @@
 `Maybe change the go to current sfxs button placement and design`
 `Audio posts on feed page can get stacked weird looking on mobile devices.`
 
+# For Future Cory - in case a new Node version breaks connect-flash
+--What the failure would look like: after a Node upgrade, the app crashes the first time req.flash() runs with something like TypeError: util.isArray is not a function, pointing at node_modules/connect-flash/lib/flash.js.
+
+--The fix when it happens: replace connect-flash with the small middleware ```javascriptmodule.exports = function flash() {
+  return (req, res, next) => {
+    if (req.flash) return next();
+
+    req.flash = function (type, msg) {
+      if (!req.session) throw new Error('req.flash() requires sessions');
+      const store = (req.session.flash = req.session.flash || {});
+
+      if (type && msg) {
+        const list = (store[type] = store[type] || []);
+        if (Array.isArray(msg)) list.push(...msg);
+        else list.push(msg);
+        return list.length;
+      }
+      if (type) {
+        const msgs = store[type] || [];
+        delete store[type];
+        return msgs;
+      }
+      req.session.flash = {};
+      return store;
+    };
+
+    next();
+  };
+};
+```
+, and your req.flash() calls keep working, then npm uninstall connect-flash.
+and put this in server.js 
+```javascript
+const flash = require('./flash')
+app.use(flash())
+```
+
+--One precaution worth adding to the note: this is most likely to bite when you bump your Node version, not when you update packages, so check the flash messages (a failed login, for example) any time you upgrade Node. Because the failure only appears when req.flash() actually runs, it could slip past a quick "does the app start" check.
+
+--Check the Node release notes for when util.isArray is removed
+

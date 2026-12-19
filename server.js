@@ -4,7 +4,7 @@ const express = require("express")
 const mongoose = require("mongoose")
 const passport = require("passport")
 const session = require("express-session")
-const MongoStore = require("connect-mongo")(session)
+const MongoStore = require('connect-mongo').default
 const methodOverride = require("method-override")
 const flash = require("express-flash")
 const logger = require("morgan")
@@ -46,12 +46,18 @@ app.use(methodOverride("_method"))
 
 // Setup Sessions - stored in MongoDB
 // Check whether this is really needed as it adds up quick
+ // was: require('connect-mongo')(session)
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    store: new MongoStore({ mongooseConnection: mongoose.connection }),
+    store: MongoStore.create({
+      clientPromise: mongoose.connection
+        .asPromise()
+        .then((conn) => conn.getClient()),
+    }),
   })
 )
 
